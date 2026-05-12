@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chasin~ | Senior Visual Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F4F0;
+      --bg-dark: #0A0A0A;
+      --text: #0A0A0A;
+      --text-muted: #888;
+      --accent: #FF3C2E;
+      --accent2: #6B4EFF;
+      --accent3: #00C8A0;
+      --white: #FFFFFF;
+      --card-radius: 18px;
+      --transition: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ============ CURSOR ============ */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--text);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      mix-blend-mode: difference;
+      transition: transform 0.15s ease;
+    }
+    .cursor-follower {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(10,10,10,0.35);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s;
+    }
+    .cursor.hover { transform: scale(3); }
+    .cursor-follower.hover { width: 60px; height: 60px; opacity: 0.4; }
+
+    /* ============ NAV ============ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(245,244,240,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      transition: background var(--transition);
+    }
+    nav.dark-nav {
+      background: rgba(10,10,10,0.85);
+      border-color: rgba(255,255,255,0.08);
+    }
+    .nav-logo {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.5px;
+      text-decoration: none; color: inherit;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; text-decoration: none; color: inherit;
+      opacity: 0.6; letter-spacing: 0.3px;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { opacity: 1; }
+    .nav-cta {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 20px; background: var(--text); color: var(--white);
+      border: none; border-radius: 100px; font-size: 13px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .nav-cta:hover { transform: scale(1.04); background: var(--accent); }
+    .dark-nav .nav-links a { color: #fff; }
+    .dark-nav .nav-cta { background: #fff; color: #000; }
+
+    /* ============ HERO ============ */
+    #hero {
+      min-height: 100vh; position: relative;
+      display: flex; flex-direction: column;
+      justify-content: center; overflow: hidden;
+      padding: 0 40px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(145deg, #F5F4F0 0%, #ECEADF 100%);
+    }
+    .hero-noise {
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.5; pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 780px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.07); border-radius: 100px;
+      padding: 6px 14px; font-size: 12px; font-weight: 500;
+      margin-bottom: 28px; letter-spacing: 0.3px;
+      animation: fadeUp 0.8s var(--transition) both;
+    }
+    .hero-badge-dot { width: 6px; height: 6px; background: var(--accent3); border-radius: 50%; }
+
+    .hero-title {
+      font-size: clamp(52px, 8vw, 96px);
+      font-weight: 800; line-height: 1.0;
+      letter-spacing: -3px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s var(--transition) 0.1s both;
+    }
+    .hero-title .line { display: block; overflow: hidden; }
+    .hero-title .word { display: inline-block; }
+    .hero-title em { font-style: normal; color: var(--accent); }
+
+    .hero-desc {
+      font-size: 17px; font-weight: 400; line-height: 1.65;
+      color: rgba(10,10,10,0.55); max-width: 520px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s var(--transition) 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 12px; align-items: center;
+      animation: fadeUp 0.8s var(--transition) 0.3s both;
+    }
+    .btn-primary {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 28px; background: var(--text); color: var(--white);
+      border: none; border-radius: 100px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
+    .btn-secondary {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 28px; background: transparent; color: var(--text);
+      border: 1.5px solid rgba(0,0,0,0.2); border-radius: 100px;
+      font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--text); background: rgba(0,0,0,0.04); }
+
+    /* ============ FLOATING CARDS ============ */
+    .cards-stage {
+      position: absolute; right: -20px; top: 50%;
+      transform: translateY(-50%);
+      width: 50vw; height: 100vh;
+      pointer-events: none; z-index: 1;
+    }
+    .float-card {
+      position: absolute;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.08);
+      will-change: transform;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: box-shadow 0.3s;
+    }
+    .float-card:hover { box-shadow: 0 32px 80px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.12); z-index: 10; }
+    .float-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .float-card .card-inner {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 18px;
+    }
+    .float-card .card-tag {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; opacity: 0.6; margin-bottom: 4px;
+    }
+    .float-card .card-name { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .float-card .card-num {
+      position: absolute; top: 14px; left: 14px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+
+    /* card configs */
+    #fc1 { width: 220px; height: 280px; top: 8%; right: 5%; transform: rotate(6deg); background: #1A1A2E; color: #fff; }
+    #fc2 { width: 180px; height: 230px; top: 30%; right: 30%; transform: rotate(-5deg); background: #C8F5E2; color: #0A0A0A; }
+    #fc3 { width: 240px; height: 200px; top: 55%; right: 12%; transform: rotate(3deg); background: #FF3C2E; color: #fff; }
+    #fc4 { width: 160px; height: 210px; top: 18%; right: 45%; transform: rotate(-8deg); background: #6B4EFF; color: #fff; }
+    #fc5 { width: 200px; height: 160px; top: 68%; right: 35%; transform: rotate(5deg); background: #FFE566; color: #0A0A0A; }
+    #fc6 { width: 170px; height: 220px; top: 42%; right: 52%; transform: rotate(-3deg); background: #0A0A0A; color: #fff; }
+
+    /* hero scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 40px; z-index: 2;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 500; opacity: 0.4;
+      animation: fadeUp 1s var(--transition) 0.5s both;
+    }
+    .scroll-line { width: 40px; height: 1px; background: currentColor; }
+
+    @keyframes fadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes floatA { 0%,100%{transform: rotate(6deg) translateY(0)} 50%{transform: rotate(6deg) translateY(-12px)} }
+    @keyframes floatB { 0%,100%{transform: rotate(-5deg) translateY(0)} 50%{transform: rotate(-5deg) translateY(-16px)} }
+    @keyframes floatC { 0%,100%{transform: rotate(3deg) translateY(0)} 50%{transform: rotate(3deg) translateY(-10px)} }
+    @keyframes floatD { 0%,100%{transform: rotate(-8deg) translateY(0)} 50%{transform: rotate(-8deg) translateY(-14px)} }
+    @keyframes floatE { 0%,100%{transform: rotate(5deg) translateY(0)} 50%{transform: rotate(5deg) translateY(-18px)} }
+    @keyframes floatF { 0%,100%{transform: rotate(-3deg) translateY(0)} 50%{transform: rotate(-3deg) translateY(-8px)} }
+
+    #fc1 { animation: floatA 5s ease-in-out infinite; }
+    #fc2 { animation: floatB 6s ease-in-out infinite 0.5s; }
+    #fc3 { animation: floatC 4.5s ease-in-out infinite 1s; }
+    #fc4 { animation: floatD 5.5s ease-in-out infinite 0.8s; }
+    #fc5 { animation: floatE 7s ease-in-out infinite 0.3s; }
+    #fc6 { animation: floatF 5.8s ease-in-out infinite 1.2s; }
+
+    /* ============ STATS BAR ============ */
+    .stats-bar {
+      background: var(--text); color: var(--white);
+      padding: 24px 40px;
+      display: flex; gap: 0; overflow: hidden;
+    }
+    .stat-item {
+      flex: 1; padding: 0 24px; border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .stat-item:first-child { padding-left: 0; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .stat-label { font-size: 12px; font-weight: 400; opacity: 0.5; margin-top: 2px; }
+
+    /* ============ SECTION STYLES ============ */
+    section { padding: 100px 40px; }
+    .section-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; opacity: 0.4; margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(32px, 4vw, 52px); font-weight: 800;
+      letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 16px; color: rgba(10,10,10,0.5); line-height: 1.7;
+      max-width: 500px; margin-bottom: 48px;
+    }
+
+    /* ============ WORK SECTION ============ */
+    #work { background: var(--bg); }
+
+    .work-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 48px; }
+    .work-header-left {}
+    .view-all-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; text-decoration: none; color: inherit;
+      opacity: 0.5; transition: opacity 0.2s;
+    }
+    .view-all-btn:hover { opacity: 1; }
+
+    /* filter tabs */
+    .work-filters {
+      display: flex; gap: 8px; margin-bottom: 40px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 8px 18px; border-radius: 100px;
+      border: 1.5px solid rgba(0,0,0,0.12); background: transparent;
+      font-size: 13px; font-weight: 500; cursor: pointer; color: inherit;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--text); color: var(--white); border-color: var(--text);
+    }
+
+    /* project grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .project-card {
+      border-radius: var(--card-radius); overflow: hidden;
+      position: relative; cursor: pointer;
+      background: #e0e0e0;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .project-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.14); }
+    .project-card:hover .project-overlay { opacity: 1; }
+    .project-card:hover .project-img { transform: scale(1.04); }
+
+    .project-card.large { grid-column: span 7; height: 480px; }
+    .project-card.medium { grid-column: span 5; height: 480px; }
+    .project-card.wide { grid-column: span 8; height: 360px; }
+    .project-card.small { grid-column: span 4; height: 360px; }
+    .project-card.half { grid-column: span 6; height: 400px; }
+
+    .project-img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    .project-color-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px; font-weight: 800; color: rgba(255,255,255,0.15);
+      letter-spacing: -2px;
+      transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+    }
+    .project-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+      opacity: 0.85; transition: opacity 0.3s;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 28px;
+    }
+    .project-tags { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .project-tag {
+      padding: 4px 10px; border-radius: 100px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+      font-size: 11px; font-weight: 600; color: #fff; letter-spacing: 0.3px;
+    }
+    .project-title { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 6px; }
+    .project-desc { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+    .project-arrow {
+      position: absolute; top: 20px; right: 20px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+      transform: rotate(-45deg);
+      transition: transform 0.3s, background 0.3s;
+    }
+    .project-card:hover .project-arrow { transform: rotate(0deg); background: #fff; color: #000; }
+
+    /* ============ SKILLS SECTION ============ */
+    #skills {
+      background: var(--bg-dark); color: var(--white);
+    }
+    #skills .section-title { color: #fff; }
+    #skills .section-desc { color: rgba(255,255,255,0.45); }
+    #skills .section-eyebrow { color: rgba(255,255,255,0.4); }
+
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden;
+      margin-top: 60px;
+    }
+    .skill-cell {
+      padding: 32px; border-right: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.3s;
+    }
+    .skill-cell:hover { background: rgba(255,255,255,0.04); }
+    .skill-cell:nth-child(3n) { border-right: none; }
+    .skill-cell:nth-last-child(-n+3) { border-bottom: none; }
+    .skill-icon { font-size: 28px; margin-bottom: 16px; }
+    .skill-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .skill-tools { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.7; }
+
+    .skill-bar-list { margin-top: 48px; }
+    .skill-bar-item { margin-bottom: 20px; }
+    .skill-bar-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+    .skill-bar-track { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .skill-bar-fill { height: 100%; border-radius: 2px; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+
+    /* ============ ABOUT SECTION ============ */
+    #about { background: var(--bg); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-img-wrap {
+      position: relative; border-radius: 24px; overflow: hidden;
+      height: 560px; background: linear-gradient(135deg, #6B4EFF, #FF3C2E);
+    }
+    .about-img-inner {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px;
+    }
+    .about-avatar-placeholder {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); border: 3px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px; font-weight: 800; color: #fff;
+    }
+    .about-name-plate { font-size: 22px; font-weight: 800; color: #fff; }
+    .about-role-plate { font-size: 14px; color: rgba(255,255,255,0.6); }
+
+    .about-floating-badge {
+      position: absolute; background: #fff; border-radius: 16px; padding: 14px 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    .about-floating-badge.b1 { bottom: 28px; left: -24px; }
+    .about-floating-badge.b2 { top: 48px; right: -20px; }
+    .badge-num { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+    .badge-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .about-content {}
+    .about-text {
+      font-size: 16px; line-height: 1.8; color: rgba(10,10,10,0.65);
+      margin-bottom: 32px;
+    }
+    .experience-list { list-style: none; margin-bottom: 40px; }
+    .experience-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,0.07); }
+    .experience-item:last-child { border-bottom: none; }
+    .exp-year { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 80px; padding-top: 2px; }
+    .exp-info {}
+    .exp-role { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+    .exp-company { font-size: 13px; color: var(--text-muted); }
+
+    /* ============ PROCESS SECTION ============ */
+    #process { background: #FAFAF7; }
+    .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 60px; }
+    .process-step {
+      padding: 32px; border-right: 1px solid rgba(0,0,0,0.07);
+      position: relative;
+    }
+    .process-step:last-child { border-right: none; }
+    .step-num {
+      font-size: 64px; font-weight: 800; letter-spacing: -3px;
+      line-height: 1; color: rgba(0,0,0,0.06); margin-bottom: 16px;
+    }
+    .step-icon { font-size: 24px; margin-bottom: 16px; }
+    .step-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .step-desc { font-size: 13px; color: rgba(0,0,0,0.5); line-height: 1.65; }
+    .step-arrow {
+      position: absolute; top: 50%; right: -12px;
+      transform: translateY(-50%);
+      width: 24px; height: 24px; background: var(--bg); border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; z-index: 1;
+    }
+
+    /* ============ TESTIMONIALS ============ */
+    #testimonials { background: var(--bg); overflow: hidden; }
+    .testimonials-scroll {
+      display: flex; gap: 20px; margin-top: 48px;
+      animation: scrollX 30s linear infinite;
+      width: max-content;
+    }
+    .testimonials-scroll:hover { animation-play-state: paused; }
+    @keyframes scrollX { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .testimonial-card {
+      flex-shrink: 0; width: 360px;
+      background: #fff; border-radius: var(--card-radius);
+      padding: 28px; border: 1px solid rgba(0,0,0,0.06);
+    }
+    .testimonial-stars { color: #FFB800; font-size: 14px; margin-bottom: 16px; letter-spacing: 2px; }
+    .testimonial-text { font-size: 14px; line-height: 1.75; color: rgba(10,10,10,0.7); margin-bottom: 20px; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #fff;
+    }
+    .author-name { font-size: 13px; font-weight: 700; }
+    .author-role { font-size: 12px; color: var(--text-muted); }
+
+    /* ============ CONTACT ============ */
+    #contact {
+      background: var(--bg-dark); color: var(--white);
+      text-align: center; padding: 120px 40px;
+    }
+    #contact .section-eyebrow { color: rgba(255,255,255,0.4); }
+    #contact .section-title { color: #fff; max-width: 600px; margin: 0 auto 20px; }
+    #contact .section-desc { color: rgba(255,255,255,0.45); max-width: 440px; margin: 0 auto 48px; }
+
+    .contact-cta-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 80px; }
+    .btn-contact-primary {
+      padding: 16px 36px; background: #fff; color: #000;
+      border: none; border-radius: 100px; font-size: 15px; font-weight: 700;
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-contact-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255,255,255,0.15); }
+    .btn-contact-secondary {
+      padding: 16px 36px; background: transparent; color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.25); border-radius: 100px;
+      font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: border-color 0.2s;
+    }
+    .btn-contact-secondary:hover { border-color: rgba(255,255,255,0.6); }
+
+    .contact-links { display: flex; justify-content: center; gap: 32px; }
+    .contact-link {
+      font-size: 13px; color: rgba(255,255,255,0.45); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .contact-link:hover { color: #fff; }
+
+    /* ============ FOOTER ============ */
+    footer {
+      background: var(--bg-dark); color: rgba(255,255,255,0.3);
+      padding: 24px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 12px;
+    }
+
+    /* ============ PROJECT MODAL ============ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: var(--white); border-radius: 24px;
+      width: 100%; max-width: 900px; max-height: 85vh;
+      overflow-y: auto; position: relative;
+      transform: scale(0.92) translateY(20px);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .modal-overlay.open .modal-content { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: sticky; top: 0; right: 0; float: right;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(0,0,0,0.07); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; z-index: 1; margin: 20px 20px 0 0;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: rgba(0,0,0,0.15); }
+    .modal-header { padding: 0 40px 40px; margin-top: -40px; }
+    .modal-hero {
+      width: 100%; height: 360px; object-fit: cover;
+      border-radius: 16px; margin-bottom: 32px;
+      display: block;
+    }
+    .modal-hero-color {
+      width: 100%; height: 360px; border-radius: 16px; margin-bottom: 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 80px; font-weight: 900; color: rgba(255,255,255,0.2);
+      letter-spacing: -4px;
+    }
+    .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .modal-tag {
+      padding: 5px 12px; border-radius: 100px;
+      background: rgba(0,0,0,0.07); font-size: 11px; font-weight: 600; color: rgba(0,0,0,0.5);
+    }
+    .modal-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+    .modal-subtitle { font-size: 15px; color: rgba(0,0,0,0.5); line-height: 1.7; margin-bottom: 32px; }
+    .modal-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+    .meta-item { padding: 16px; background: rgba(0,0,0,0.04); border-radius: 12px; }
+    .meta-label { font-size: 11px; font-weight: 600; color: rgba(0,0,0,0.35); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .meta-value { font-size: 14px; font-weight: 700; }
+    .modal-section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .modal-text { font-size: 14px; color: rgba(0,0,0,0.6); line-height: 1.8; margin-bottom: 24px; }
+
+    /* ============ SCROLL ANIMATIONS ============ */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s var(--transition), transform 0.7s var(--transition); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ============ PAGE TRANSITIONS ============ */
+    .page-transition {
+      position: fixed; inset: 0; z-index: 9000;
+      background: var(--text);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    .page-transition.in { transform: scaleY(1); transform-origin: bottom; }
+    .page-transition.out { transform: scaleY(0); transform-origin: top; }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1024px) {
+      .cards-stage { display: none; }
+      .hero-content { max-width: 100%; }
+      .project-card.large, .project-card.medium { grid-column: span 12; height: 320px; }
+      .project-card.wide, .project-card.small, .project-card.half { grid-column: span 12; height: 280px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      section, #hero { padding: 80px 20px; }
+      .stats-bar { padding: 20px; flex-wrap: wrap; }
+      .hero-title { letter-spacing: -2px; }
+      .process-steps { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    /* ============ LOADING SCREEN ============ */
+    #loading {
+      position: fixed; inset: 0; z-index: 10000;
+      background: var(--bg-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px;
+      transition: opacity 0.6s, transform 0.6s;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
+    .loading-logo { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+    .loading-bar { width: 200px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 1px; overflow: hidden; }
+    .loading-fill { height: 100%; background: var(--accent); border-radius: 1px; animation: loading 1.8s ease forwards; }
+    @keyframes loading { from{width:0} to{width:100%} }
+    .loading-text { font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="loading-logo">chasin~</div>
+  <div class="loading-bar"><div class="loading-fill"></div></div>
+  <div class="loading-text">LOADING PORTFOLIO</div>
+</div>
+
+<!-- Page transition overlay -->
+<div class="page-transition" id="pageTransition"></div>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- ========== NAV ========== -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">
+    <span class="logo-dot"></span>
+    chasin~
+  </a>
+  <ul class="nav-links">
+    <li><a href="#work" class="active">Works</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:hello@chasin.design" class="nav-cta">
+    Get in touch ↗
+  </a>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Available for freelance projects · 深圳
+    </div>
+    <h1 class="hero-title">
+      <span class="line"><span class="word">Design that</span></span>
+      <span class="line"><span class="word"><em>moves</em> people.</span></span>
+    </h1>
+    <p class="hero-desc">
+      高级视觉设计师 · 专注 B 端与 C 端运营视觉、UI 设计与 AI 驱动创作，
+      将品牌理念转化为引人入胜的视觉体验。
+    </p>
+    <div class="hero-actions">
+      <a href="#work" class="btn-primary">
+        View Works
+        <span>→</span>
+      </a>
+      <a href="#contact" class="btn-secondary">
+        Let's talk
+      </a>
+    </div>
+  </div>
+
+  <!-- Floating cards -->
+  <div class="cards-stage" id="cardsStage">
+    <div class="float-card" id="fc1" data-project="0">
+      <div class="card-inner" style="background: linear-gradient(135deg,#1A1A2E,#16213E);">
+        <span class="card-num" style="color:#fff">01</span>
+        <div class="card-tag" style="color:rgba(255,255,255,0.5)">Brand Design</div>
+        <div class="card-name" style="color:#fff">华为视频<br>大促视觉</div>
+      </div>
+    </div>
+    <div class="float-card" id="fc2" data-project="1">
+      <div class="card-inner" style="background: linear-gradient(135deg,#C8F5E2,#A8EDD4);">
+        <span class="card-num">02</span>
+        <div class="card-tag">IP Design</div>
+        <div class="card-name">鸭仔 IP<br>角色设计</div>
+      </div>
+    </div>
+    <div class="float-card" id="fc3" data-project="2">
+      <div class="card-inner" style="background: linear-gradient(135deg,#FF3C2E,#FF6B5B);">
+        <span class="card-num" style="color:rgba(255,255,255,0.7)">03</span>
+        <div class="card-tag" style="color:rgba(255,255,255,0.6)">Platform UI</div>
+        <div class="card-name" style="color:#fff">房多多<br>平台设计</div>
+      </div>
+    </div>
+    <div class="float-card" id="fc4" data-project="3">
+      <div class="card-inner" style="background: linear-gradient(135deg,#6B4EFF,#9B7BFF);">
+        <span class="card-num" style="color:rgba(255,255,255,0.6)">04</span>
+        <div class="card-tag" style="color:rgba(255,255,255,0.5)">Design Lab</div>
+        <div class="card-name" style="color:#fff">Design Lab<br>实验项目</div>
+      </div>
+    </div>
+    <div class="float-card" id="fc5" data-project="4">
+      <div class="card-inner" style="background: linear-gradient(135deg,#FFE566,#FFD230);">
+        <span class="card-num">05</span>
+        <div class="card-tag">AI+Design</div>
+        <div class="card-name">AI 设计<br>探索实验</div>
+      </div>
+    </div>
+    <div class="float-card" id="fc6" data-project="5">
+      <div class="card-inner" style="background: linear-gradient(135deg,#0A0A0A,#1F1F1F);">
+        <span class="card-num" style="color:rgba(255,255,255,0.6)">06</span>
+        <div class="card-tag" style="color:rgba(255,255,255,0.4)">Design System</div>
+        <div class="card-name" style="color:#fff">金蝶云<br>设计规范</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- ========== STATS BAR ========== -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num" data-count="6">0</div>
+    <div class="stat-label">Years Experience</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-count="80">0</div>
+    <div class="stat-label">Projects Completed</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-count="15">0</div>
+    <div class="stat-label">Brand Clients</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-count="3">0</div>
+    <div class="stat-label">Design Awards</div>
+  </div>
+</div>
+
+<!-- ========== WORK ========== -->
+<section id="work">
+  <div class="work-header">
+    <div class="work-header-left reveal">
+      <div class="section-eyebrow">Selected Works</div>
+      <h2 class="section-title">精选项目</h2>
+    </div>
+    <a href="#" class="view-all-btn reveal">
+      View all projects →
+    </a>
+  </div>
+
+  <div class="work-filters reveal">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="brand">Brand & Campaign</button>
+    <button class="filter-btn" data-filter="ui">UI / Product</button>
+    <button class="filter-btn" data-filter="ip">IP Design</button>
+    <button class="filter-btn" data-filter="ai">AI + Design</button>
+  </div>
+
+  <div class="projects-grid">
+    <!-- Project 1 -->
+    <div class="project-card large reveal" data-category="brand" data-project="0">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%);">
+        华为
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">Brand Visual</span>
+          <span class="project-tag">Campaign</span>
+          <span class="project-tag">Motion</span>
+        </div>
+        <div class="project-title">华为视频大促视觉</div>
+        <div class="project-desc">全链路大促运营视觉体系，覆盖 banner、开屏、落地页等多端物料</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-card medium reveal reveal-delay-1" data-category="ip" data-project="1">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#C8F5E2,#5BC8A0);">
+        🦆
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">IP Design</span>
+          <span class="project-tag">Illustration</span>
+        </div>
+        <div class="project-title">鸭仔 IP 角色设计</div>
+        <div class="project-desc">品牌 IP 从 0 到 1 构建，角色设定、表情包、衍生物料全套设计</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-card wide reveal reveal-delay-2" data-category="ui" data-project="2">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#FF3C2E,#FF6B5B,#FFB3AE);">
+        房多多
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">Platform UI</span>
+          <span class="project-tag">UX Research</span>
+          <span class="project-tag">Design System</span>
+        </div>
+        <div class="project-title">房多多平台视觉重塑</div>
+        <div class="project-desc">房产交易平台全端视觉升级，建立设计规范，提升转化率与用户体验</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <!-- Project 4 -->
+    <div class="project-card small reveal reveal-delay-3" data-category="ai" data-project="3">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#6B4EFF,#9B7BFF);">
+        Lab
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">Design Lab</span>
+          <span class="project-tag">Experimental</span>
+        </div>
+        <div class="project-title">Design Lab 实验项目</div>
+        <div class="project-desc">探索未来交互形态与视觉语言的实验性设计项目集</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <!-- Project 5 -->
+    <div class="project-card half reveal" data-category="ai" data-project="4">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#FFE566,#FFD230,#FFC200);">
+        AI
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">AI + Design</span>
+          <span class="project-tag">Generative</span>
+        </div>
+        <div class="project-title">AI 驱动视觉创作实验</div>
+        <div class="project-desc">运用 Midjourney、Stable Diffusion 等工具探索 AI 辅助设计流程与创意边界</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+
+    <!-- Project 6 -->
+    <div class="project-card half reveal reveal-delay-1" data-category="ui" data-project="5">
+      <div class="project-color-bg" style="background:linear-gradient(135deg,#0A0A0A,#1F1F1F,#2D2D2D);">
+        金蝶
+      </div>
+      <div class="project-overlay">
+        <div class="project-tags">
+          <span class="project-tag">Design System</span>
+          <span class="project-tag">B端 UI</span>
+          <span class="project-tag">Component</span>
+        </div>
+        <div class="project-title">金蝶云设计规范</div>
+        <div class="project-desc">企业级 SaaS 产品设计规范体系搭建，组件库设计与标准化推进</div>
+      </div>
+      <div class="project-arrow">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SKILLS ========== -->
+<section id="skills">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;">
+    <div>
+      <div class="section-eyebrow reveal">Expertise</div>
+      <h2 class="section-title reveal">工具 & 技能</h2>
+      <p class="section-desc reveal">精通主流设计工具，擅长将创意理念转化为高质量视觉产出。</p>
+
+      <div class="skill-bar-list">
+        <div class="skill-bar-item reveal">
+          <div class="skill-bar-header">
+            <span>Visual Design / UI</span>
+            <span>95%</span>
+          </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" data-width="95" style="width:0;background:#FF3C2E"></div>
+          </div>
+        </div>
+        <div class="skill-bar-item reveal reveal-delay-1">
+          <div class="skill-bar-header">
+            <span>Brand & Campaign</span>
+            <span>92%</span>
+          </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" data-width="92" style="width:0;background:#6B4EFF"></div>
+          </div>
+        </div>
+        <div class="skill-bar-item reveal reveal-delay-2">
+          <div class="skill-bar-header">
+            <span>Motion & Interaction</span>
+            <span>80%</span>
+          </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" data-width="80" style="width:0;background:#00C8A0"></div>
+          </div>
+        </div>
+        <div class="skill-bar-item reveal reveal-delay-3">
+          <div class="skill-bar-header">
+            <span>AI + Design</span>
+            <span>88%</span>
+          </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" data-width="88" style="width:0;background:#FFE566"></div>
+          </div>
+        </div>
+        <div class="skill-bar-item reveal">
+          <div class="skill-bar-header">
+            <span>Prototype / Dev Handoff</span>
+            <span>85%</span>
+          </div>
+          <div class="skill-bar-track">
+            <div class="skill-bar-fill" data-width="85" style="width:0;background:#FF8C42"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skills-grid reveal">
+      <div class="skill-cell">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-name">视觉设计</div>
+        <div class="skill-tools">Figma · Sketch · Adobe XD<br>Photoshop · Illustrator</div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-icon">📐</div>
+        <div class="skill-name">UI / 产品设计</div>
+        <div class="skill-tools">Design System · Component<br>Auto Layout · Prototyping</div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-icon">✨</div>
+        <div class="skill-name">动效设计</div>
+        <div class="skill-tools">After Effects · Lottie<br>Principle · ProtoPie</div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">AI 辅助创作</div>
+        <div class="skill-tools">Midjourney · DALL·E<br>Stable Diffusion · Sora</div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">前端实现</div>
+        <div class="skill-tools">HTML / CSS · Trae<br>React 原型 · Framer</div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">品牌策略</div>
+        <div class="skill-tools">Brand Identity · VI<br>运营物料 · 增长设计</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ABOUT ========== -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img-wrap reveal">
+      <div class="about-img-inner">
+        <div class="about-avatar-placeholder">W</div>
+        <div class="about-name-plate">魏如斌 · chasin~</div>
+        <div class="about-role-plate">Senior Visual Designer · Shenzhen</div>
+      </div>
+      <div class="about-floating-badge b1">
+        <div class="badge-num">6+</div>
+        <div class="badge-label">Years in Design</div>
+      </div>
+      <div class="about-floating-badge b2">
+        <div class="badge-num">80+</div>
+        <div class="badge-label">Projects Done</div>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <div class="section-eyebrow reveal">About Me</div>
+      <h2 class="section-title reveal">设计即沟通，<br>视觉即语言。</h2>
+      <p class="about-text reveal">
+        我是一名专注于 B 端与 C 端运营视觉的高级视觉设计师，拥有丰富的品牌设计、UI 设计与 AI 辅助创作经验。
+        我相信好的设计不仅要美观，更要解决真实的商业问题，帮助用户建立情感连接。
+      </p>
+      <p class="about-text reveal reveal-delay-1">
+        目前深圳，持续探索 AI 与设计的交叉地带，使用 Trae 进行 AI 原型开发，Figma 负责设计精调，
+        致力于在 AI 时代找到设计师新的价值边界。
+      </p>
+
+      <ul class="experience-list reveal reveal-delay-2">
+        <li class="experience-item">
+          <span class="exp-year">2022 — Now</span>
+          <div class="exp-info">
+            <div class="exp-role">Senior Visual Designer</div>
+            <div class="exp-company">Freelance / 互联网大厂合作</div>
+          </div>
+        </li>
+        <li class="experience-item">
+          <span class="exp-year">2020 — 2022</span>
+          <div class="exp-info">
+            <div class="exp-role">Visual Designer</div>
+            <div class="exp-company">房多多集团</div>
+          </div>
+        </li>
+        <li class="experience-item">
+          <span class="exp-year">2018 — 2020</span>
+          <div class="exp-info">
+            <div class="exp-role">UI Designer</div>
+            <div class="exp-company">金蝶国际软件</div>
+          </div>
+        </li>
+      </ul>
+
+      <a href="#contact" class="btn-primary reveal reveal-delay-3" style="display:inline-flex;">
+        Download Resume →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PROCESS ========== -->
+<section id="process">
+  <div class="reveal">
+    <div class="section-eyebrow">Design Process</div>
+    <h2 class="section-title">我的设计流程</h2>
+    <p class="section-desc">从洞察到交付，每个环节都精雕细琢。</p>
+  </div>
+
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">洞察 · Discover</div>
+      <div class="step-desc">深度理解用户需求与商业目标，竞品分析，明确设计方向。</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-icon">💡</div>
+      <div class="step-title">创意 · Define</div>
+      <div class="step-desc">发散创意，快速原型，验证核心视觉概念与信息架构。</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-icon">✏️</div>
+      <div class="step-title">设计 · Design</div>
+      <div class="step-desc">精细化视觉设计，建立规范，实现高保真交互原型。</div>
+      <div class="step-arrow">→</div>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-icon">🚀</div>
+      <div class="step-title">交付 · Deliver</div>
+      <div class="step-desc">完整设计规范输出，开发协作，上线后数据回收迭代优化。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TESTIMONIALS ========== -->
+<section id="testimonials" style="padding-bottom:80px; overflow:hidden;">
+  <div class="reveal">
+    <div class="section-eyebrow">Testimonials</div>
+    <h2 class="section-title" style="margin-bottom:0;">客户怎么说</h2>
+  </div>
+  <div style="overflow:hidden; margin: 0 -40px;">
+    <div class="testimonials-scroll">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「chasin~ 有非常强的商业视觉直觉，能快速理解我们的品牌调性并转化为超预期的视觉表达，大促期间的物料质量远超同行。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#1A1A2E">张</div>
+          <div>
+            <div class="author-name">张总监</div>
+            <div class="author-role">华为视频，品牌总监</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「IP 角色设计非常有灵气，从设定到表情包再到周边衍生，整套体系完整且有生命力，用户反馈极好。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#6B4EFF">李</div>
+          <div>
+            <div class="author-name">李经理</div>
+            <div class="author-role">某互联网公司，品牌经理</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「平台视觉重塑后，用户停留时长和转化率都有明显提升。设计师对 B 端逻辑的理解深度令人印象深刻。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#FF3C2E">王</div>
+          <div>
+            <div class="author-name">王产品</div>
+            <div class="author-role">房多多，产品总监</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「对 AI 工具的运用非常娴熟，能将 AI 生成内容与人工精调完美融合，极大提升了我们的内容产出效率。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#00C8A0">陈</div>
+          <div>
+            <div class="author-name">陈创意总监</div>
+            <div class="author-role">某科技公司，创意总监</div>
+          </div>
+        </div>
+      </div>
+      <!-- duplicate for infinite loop -->
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「chasin~ 有非常强的商业视觉直觉，能快速理解我们的品牌调性并转化为超预期的视觉表达，大促期间的物料质量远超同行。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#1A1A2E">张</div>
+          <div>
+            <div class="author-name">张总监</div>
+            <div class="author-role">华为视频，品牌总监</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「IP 角色设计非常有灵气，从设定到表情包再到周边衍生，整套体系完整且有生命力，用户反馈极好。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#6B4EFF">李</div>
+          <div>
+            <div class="author-name">李经理</div>
+            <div class="author-role">某互联网公司，品牌经理</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「平台视觉重塑后，用户停留时长和转化率都有明显提升。设计师对 B 端逻辑的理解深度令人印象深刻。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#FF3C2E">王</div>
+          <div>
+            <div class="author-name">王产品</div>
+            <div class="author-role">房多多，产品总监</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-text">「对 AI 工具的运用非常娴熟，能将 AI 生成内容与人工精调完美融合，极大提升了我们的内容产出效率。」</div>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background:#00C8A0">陈</div>
+          <div>
+            <div class="author-name">陈创意总监</div>
+            <div class="author-role">某科技公司，创意总监</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section id="contact">
+  <div class="section-eyebrow reveal">Get In Touch</div>
+  <h2 class="section-title reveal">有项目想聊聊？<br>随时联系我。</h2>
+  <p class="section-desc reveal">
+    无论是品牌视觉、产品设计、还是 AI 创作探索，<br>我都乐于合作，一起创造有价值的设计。
+  </p>
+  <div class="contact-cta-group reveal">
+    <a href="mailto:hello@chasin.design" class="btn-contact-primary">✉ Send an Email</a>
+    <a href="#" class="btn-contact-secondary">↓ Download Resume</a>
+  </div>
+  <div class="contact-links reveal">
+    <a href="#" class="contact-link">Behance</a>
+    <a href="#" class="contact-link">Dribbble</a>
+    <a href="#" class="contact-link">GitHub</a>
+    <a href="#" class="contact-link">LinkedIn</a>
+    <a href="#" class="contact-link">微信 WeChat</a>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <span>© 2026 chasin~ · Senior Visual Designer</span>
+  <span>Made with ❤ in Shenzhen</span>
+</footer>
+
+<!-- ========== PROJECT MODAL ========== -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal-content" id="modalContent">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-header" id="modalHeader">
+      <!-- dynamic content -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== Project Data ==========
+const projects = [
+  {
+    id: 0,
+    title: "华为视频大促视觉",
+    subtitle: "全链路大促运营视觉体系设计，覆盖从大屏 PC 到移动端的多端物料输出，构建统一且具感染力的视觉语言。",
+    tags: ["Brand Visual", "Campaign", "Motion", "Multi-platform"],
+    bg: "linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%)",
+    label: "华为 × chasin~",
+    year: "2023",
+    role: "Lead Visual Designer",
+    duration: "3 months",
+    overview: "为华为视频平台年度大促节点打造全链路视觉体系，包含主视觉设计、动效规范、多平台物料适配及设计规范文档。重点解决大促期间视觉统一性与多场景适配的挑战。",
+    challenge: "大促物料需在极短周期内完成 50+ 尺寸的多平台适配，同时保持高度视觉一致性与情绪感染力。通过建立模块化设计系统解决效率与质量的矛盾。",
+    result: "大促期间 CTR 提升 23%，用户对视觉品质评分达 4.8/5.0，物料输出效率提升 40%。"
+  },
+  {
+    id: 1,
+    title: "鸭仔 IP 角色设计",
+    subtitle: "品牌 IP 从 0 到 1 完整构建，涵盖角色设定、性格建模、表情包体系及衍生物料设计。",
+    tags: ["IP Design", "Illustration", "Character", "Brand"],
+    bg: "linear-gradient(135deg,#C8F5E2 0%,#5BC8A0 100%)",
+    label: "IP Design Project",
+    year: "2022",
+    role: "IP Designer / Illustrator",
+    duration: "6 weeks",
+    overview: "为互联网品牌打造具有辨识度和传播力的吉祥物 IP，建立完整的角色体系，支持品牌年轻化战略。",
+    challenge: "需要在保留品牌调性的同时，赋予 IP 足够的个性与灵活性，使其在表情包、广告素材、线下场景等多维度场景中均能有效传播。",
+    result: "IP 上线后相关内容自传播量超 100 万次，成为品牌标志性视觉资产。"
+  },
+  {
+    id: 2,
+    title: "房多多平台视觉重塑",
+    subtitle: "房产交易平台全端视觉升级，建立设计规范体系，显著提升平台转化率与用户体验。",
+    tags: ["Platform UI", "UX Research", "Design System", "B端"],
+    bg: "linear-gradient(135deg,#FF3C2E,#FF6B5B,#FFB3AE)",
+    label: "房多多 Platform",
+    year: "2021",
+    role: "Senior UI/UX Designer",
+    duration: "8 months",
+    overview: "对房多多核心交易流程进行视觉与交互重设计，从用户研究出发，构建清晰的信息架构与视觉规范，提升转化漏斗效率。",
+    challenge: "平台存在大量历史遗留设计问题，需要在不影响线上业务的前提下，渐进式推进设计规范统一与视觉升级。",
+    result: "关键转化页面跳出率降低 18%，用户满意度评分提升至 4.6，设计系统组件复用率达 78%。"
+  },
+  {
+    id: 3,
+    title: "Design Lab 实验项目",
+    subtitle: "探索未来交互形态与视觉语言的实验性设计项目集合，为创新思维提供实践空间。",
+    tags: ["Experimental", "Design Lab", "Interactive", "Concept"],
+    bg: "linear-gradient(135deg,#6B4EFF,#9B7BFF)",
+    label: "Design Lab",
+    year: "2023-2024",
+    role: "Designer / Creative Director",
+    duration: "Ongoing",
+    overview: "持续进行的实验性设计探索项目，涵盖空间交互、生成艺术、沉浸式体验等前沿领域，保持设计思维的活跃度与创造力。",
+    challenge: "在没有明确商业目标的情况下，如何保持实验的聚焦性和持续性，将探索转化为可落地的设计方法论。",
+    result: "积累 20+ 实验性设计原型，多个创新点被实际商业项目采纳，形成独特的视觉方法论。"
+  },
+  {
+    id: 4,
+    title: "AI 驱动视觉创作实验",
+    subtitle: "系统性探索 AI 工具与设计师创意融合的边界，建立高效的 AI 辅助设计工作流。",
+    tags: ["AI+Design", "Generative Art", "Workflow", "Innovation"],
+    bg: "linear-gradient(135deg,#FFE566,#FFD230,#FFC200)",
+    label: "AI × Design",
+    year: "2024",
+    role: "AI Design Explorer",
+    duration: "Ongoing",
+    overview: "深度使用 Midjourney、DALL·E、Stable Diffusion 等 AI 工具，探索 AI 辅助设计在商业场景中的实际应用价值，建立人机协作的设计新范式。",
+    challenge: "AI 生成内容与品牌一致性、版权合规之间的平衡；如何在提升效率的同时保留设计师的创意主导权。",
+    result: "建立完整的 AI 辅助设计 SOP，内容产出效率提升 60%，创意探索周期缩短至原来的 1/3。"
+  },
+  {
+    id: 5,
+    title: "金蝶云设计规范",
+    subtitle: "企业级 SaaS 产品设计规范体系搭建，推动组件标准化与跨团队设计协作效率提升。",
+    tags: ["Design System", "B端 UI", "Component", "Enterprise"],
+    bg: "linear-gradient(135deg,#0A0A0A,#1F1F1F,#2D2D2D)",
+    label: "Kingdee Cloud",
+    year: "2019-2020",
+    role: "Design System Designer",
+    duration: "12 months",
+    overview: "为金蝶云企业级产品线建立统一的设计语言与组件库，提升多团队协作效率，降低设计与开发的沟通成本。",
+    challenge: "多产品线、多团队的设计不一致问题严重，历史技术债务重，需要在推进规范化的同时兼顾各产品的特殊需求。",
+    result: "组件库覆盖 200+ 基础组件，设计效率提升 45%，开发还原度提升至 92%，被评为公司内部最佳实践。"
+  }
+];
+
+// ========== Loading Screen ==========
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hidden');
+  }, 1800);
+});
+
+// ========== Custom Cursor ==========
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursorFollower');
+let mouseX = 0, mouseY = 0, followerX = 0, followerY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.transform = `translate(${mouseX - 6}px, ${mouseY - 6}px)`;
+});
+
+function animateFollower() {
+  followerX += (mouseX - followerX - 18) * 0.12;
+  followerY += (mouseY - followerY - 18) * 0.12;
+  follower.style.transform = `translate(${followerX}px, ${followerY}px)`;
+  requestAnimationFrame(animateFollower);
+}
+animateFollower();
+
+document.querySelectorAll('a, button, .project-card, .float-card, .filter-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); follower.classList.add('hover'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); follower.classList.remove('hover'); });
+});
+
+// ========== Parallax for floating cards ==========
+document.addEventListener('mousemove', e => {
+  const cards = document.querySelectorAll('.float-card');
+  const xRatio = (e.clientX / window.innerWidth - 0.5);
+  const yRatio = (e.clientY / window.innerHeight - 0.5);
+  cards.forEach((card, i) => {
+    const depth = (i + 1) * 4;
+    const baseRotations = [6, -5, 3, -8, 5, -3];
+    card.style.transform = `rotate(${baseRotations[i]}deg) translate(${xRatio * depth}px, ${yRatio * depth}px)`;
+  });
+});
+
+// ========== Nav active on scroll + dark ==========
+const sections = document.querySelectorAll('section[id], #contact');
+const navLinks = document.querySelectorAll('.nav-links a');
+const mainNav = document.getElementById('mainNav');
+
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const heroEl = document.getElementById('hero');
+  const heroBottom = heroEl ? heroEl.offsetTop + heroEl.offsetHeight : 600;
+  
+  if (scrollY > heroBottom - 100) {
+    mainNav.classList.add('dark-nav');
+  } else {
+    mainNav.classList.remove('dark-nav');
+  }
+
+  let current = '';
+  document.querySelectorAll('section[id]').forEach(s => {
+    if (scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+});
+
+// ========== Scroll reveal ==========
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // trigger skill bars
+      entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Also observe skill bars directly
+document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+  const obsBar = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) bar.style.width = bar.dataset.width + '%';
+  }, { threshold: 0.5 });
+  obsBar.observe(bar);
+});
+
+// ========== Counter animation ==========
+const counters = document.querySelectorAll('[data-count]');
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const target = +entry.target.dataset.count;
+      let current = 0;
+      const inc = target / 40;
+      const timer = setInterval(() => {
+        current += inc;
+        if (current >= target) { current = target; clearInterval(timer); }
+        entry.target.textContent = Math.floor(current) + (target >= 10 ? '+' : '');
+      }, 35);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+
+// ========== Work filters ==========
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const filter = this.dataset.filter;
+    document.querySelectorAll('.project-card').forEach(card => {
+      if (filter === 'all' || card.dataset.category === filter) {
+        card.style.opacity = '1'; card.style.transform = '';
+        card.style.pointerEvents = 'auto';
+      } else {
+        card.style.opacity = '0.25'; card.style.transform = 'scale(0.97)';
+        card.style.pointerEvents = 'none';
+      }
+    });
+  });
+});
+
+// ========== Project Modal ==========
+const modal = document.getElementById('projectModal');
+const modalHeader = document.getElementById('modalHeader');
+
+function openModal(projectIndex) {
+  const p = projects[projectIndex];
+  modalHeader.innerHTML = `
+    <div class="modal-hero-color" style="background:${p.bg};">${p.label}</div>
+    <div class="modal-tags">${p.tags.map(t => `<span class="modal-tag">${t}</span>`).join('')}</div>
+    <h2 class="modal-title">${p.title}</h2>
+    <p class="modal-subtitle">${p.subtitle}</p>
+    <div class="modal-meta">
+      <div class="meta-item"><div class="meta-label">Year</div><div class="meta-value">${p.year}</div></div>
+      <div class="meta-item"><div class="meta-label">Role</div><div class="meta-value">${p.role}</div></div>
+      <div class="meta-item"><div class="meta-label">Duration</div><div class="meta-value">${p.duration}</div></div>
+    </div>
+    <div class="modal-section-title">项目概述</div>
+    <p class="modal-text">${p.overview}</p>
+    <div class="modal-section-title">设计挑战</div>
+    <p class="modal-text">${p.challenge}</p>
+    <div class="modal-section-title">项目成果</div>
+    <p class="modal-text">${p.result}</p>
+  `;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.querySelectorAll('.project-card, .float-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const idx = parseInt(card.dataset.project);
+    if (!isNaN(idx)) openModal(idx);
+  });
+});
+
+document.getElementById('modalClose').addEventListener('click', () => {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+});
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+});
+
+// ========== Smooth scroll for nav ==========
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ========== Hero title word animation ==========
+document.querySelectorAll('.hero-title .word').forEach((word, i) => {
+  word.style.animation = `fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) ${0.1 + i * 0.1}s both`;
+});
+</script>
+</body>
+</html>
